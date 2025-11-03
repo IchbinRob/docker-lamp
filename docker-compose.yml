@@ -1,0 +1,45 @@
+services:
+
+  # PHP Service
+  php:
+    container_name: php
+    build: './php_docker/'
+    volumes:
+      - ./www/:/var/www/html/
+      - ./php_docker/conf:/usr/local/etc/php/
+
+  # Apache Service
+  apache:
+    container_name: apache
+    build: './apache_docker/'
+    depends_on:
+      - php
+    ports:
+      - "80:80"
+    volumes:
+      - ./www/:/var/www/html/
+
+  # MariaDB Service
+  mariadb:
+    container_name: mariadb
+    image: mariadb:11.8.2
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  # phpMyAdmin Service
+  phpmyadmin:
+    container_name: pma
+    image: phpmyadmin:latest
+    ports:
+      - 8080:80
+    environment:
+      PMA_HOST: mariadb
+      UPLOAD_LIMIT: 1G
+    depends_on:
+      - mariadb
+
+# Volumes
+volumes:
+  mysqldata:
